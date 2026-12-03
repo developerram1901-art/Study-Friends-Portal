@@ -1,0 +1,25 @@
+{% extends '_base.html' %}
+{% block title %}Admin Dashboard · Quiz & Study Hub{% endblock %}
+{% block content %}
+<style>
+.admin-wrap{max-width:980px;margin:34px auto;padding:0 16px}.admin-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}.admin-head h1{margin:0;color:var(--ink)}.admin-muted{color:var(--muted);line-height:1.6}.admin-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;margin:18px 0;box-shadow:var(--shadow)}.admin-card h2{margin:0 0 8px;color:var(--ink);font-size:21px}.admin-field{display:block;margin:15px 0 6px;font-weight:650;color:var(--ink)}.admin-input{width:100%;max-width:100%;padding:12px 13px;border:1px solid var(--border);border-radius:10px;font:inherit;background:#fff}.admin-btn{border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(110deg,#4338ca,#7c3aed);color:white;font-weight:700;cursor:pointer;margin-top:16px}.admin-btn.danger{background:#b42318;margin:0}.admin-btn.secondary{background:#334155;margin:0}.admin-alert{padding:12px 14px;border-radius:10px;margin:14px 0}.success{background:#ecfdf3;color:#067647}.error{background:#fff1f2;color:#9f1239}.status{padding:12px 14px;border-radius:10px;background:#f1f5f9;color:#334155;margin-top:12px}.note-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}.note-row:last-child{border-bottom:0}.note-path{overflow-wrap:anywhere;color:var(--ink)}.inline-form{margin:0}.top-actions{display:flex;gap:9px;flex-wrap:wrap}.admin-link{color:#4338ca;text-decoration:none;font-weight:650}@media(max-width:600px){.admin-card{padding:18px}.note-row{align-items:flex-start;flex-direction:column}}
+</style>
+<div class="admin-wrap">
+  <div class="admin-head"><div><h1>Admin Dashboard</h1><p class="admin-muted">Add and manage PDF notes in your GitHub <code>notes/</code> folder.</p></div>
+    <div class="top-actions"><a class="admin-link" href="{{ url_for('viewer') }}">Open Notes Library ↗</a><form class="inline-form" method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="admin-btn secondary" type="submit">Logout</button></form></div>
+  </div>
+  {% if message %}<div class="admin-alert success">{{ message }}</div>{% endif %}
+  {% if error %}<div class="admin-alert error">{{ error }}</div>{% endif %}
+  {% if github_ready %}<div class="status">GitHub connected: <strong>{{ github_repo }}</strong>. Uploaded notes will be committed to this repository.</div>{% else %}<div class="admin-alert error">GitHub is not configured yet. Add <code>GITHUB_TOKEN</code> and <code>GITHUB_REPO</code> in Render Environment settings before uploading notes.</div>{% endif %}
+  <section class="admin-card"><h2>➕ Add New Notes</h2><p class="admin-muted">Upload a PDF. The file will be committed directly to your repository's <code>notes/</code> folder.</p>
+    <form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="upload">
+      <label class="admin-field" for="folder">Folder / Class / Subject (optional)</label><input class="admin-input" id="folder" name="folder" placeholder="Example: Class-10/Science">
+      <label class="admin-field" for="note_pdf">Select PDF note</label><input class="admin-input" id="note_pdf" name="note_pdf" type="file" accept="application/pdf,.pdf" required>
+      <button class="admin-btn" type="submit" {% if not github_ready %}disabled title="Configure GitHub first"{% endif %}>Upload & Save to GitHub</button>
+    </form>
+  </section>
+  <section class="admin-card"><h2>📚 Existing Notes ({{ notes|length }})</h2><p class="admin-muted">These are the PDF files currently available in the deployed notes folder.</p>
+    {% if notes %}{% for note in notes %}<div class="note-row"><div class="note-path">📄 {{ note }}</div><div class="top-actions"><a class="admin-link" href="{{ url_for('view_pdf', filepath=note) }}" target="_blank" rel="noopener">View PDF</a><form class="inline-form" method="post" onsubmit="return confirm('Delete this note from GitHub?');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="path" value="{{ note }}"><button class="admin-btn danger" type="submit" {% if not github_ready %}disabled{% endif %}>Delete</button></form></div></div>{% endfor %}{% else %}<p class="admin-muted">No PDF notes found yet. Upload your first note above.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

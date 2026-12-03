@@ -1,0 +1,18 @@
+{% extends '_base.html' %}
+{% block title %}Admin Login · Quiz & Study Hub{% endblock %}
+{% block content %}
+<style>
+.admin-wrap{max-width:520px;margin:42px auto;padding:0 16px}.admin-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:30px;box-shadow:var(--shadow)}
+.admin-card h1{margin:0 0 8px;color:var(--ink)}.admin-muted{color:var(--muted);line-height:1.6}.admin-field{display:block;margin:18px 0 6px;font-weight:650;color:var(--ink)}.admin-input{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:11px;font:inherit;background:#fff}.admin-btn{width:100%;border:0;border-radius:11px;padding:14px;margin-top:22px;background:linear-gradient(110deg,#4338ca,#7c3aed);color:white;font-weight:700;font-size:15px;cursor:pointer}.admin-alert{padding:12px 14px;border-radius:10px;margin:16px 0;background:#fff1f2;color:#9f1239}.admin-icon{font-size:38px;margin-bottom:12px}
+</style>
+<div class="admin-wrap"><section class="admin-card">
+<div class="admin-icon">🔐</div><h1>Admin Login</h1><p class="admin-muted">Sign in to manage study notes stored in your GitHub repository.</p>
+{% if error %}<div class="admin-alert">{{ error }}</div>{% endif %}
+<form method="post" autocomplete="on">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="admin-field" for="admin_id">Admin ID</label><input class="admin-input" id="admin_id" name="admin_id" required autocomplete="username">
+<label class="admin-field" for="admin_password">Password</label><input class="admin-input" id="admin_password" name="admin_password" type="password" required autocomplete="current-password">
+<button class="admin-btn" type="submit">Login to Admin Panel →</button>
+</form>
+</section></div>
+{% endblock %}
